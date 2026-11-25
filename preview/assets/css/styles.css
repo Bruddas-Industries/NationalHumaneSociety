@@ -5112,8 +5112,9 @@ body.popular-sunny .ticket-choice.is-popular:hover {
   .car-sheet-actions .ticket-stub { padding: 0 var(--space-4); font-size: 1.15rem; }
 }
 
-/* How It Works: "No purchase is necessary" in the body font, light weight */
-.hiw-light-title { font-family: var(--font-body); font-weight: 300; letter-spacing: -.01em; }
+/* How It Works: "No purchase is necessary" the same size as the text under
+   it (client, call with CJ, 2026-11-24) */
+.hiw-light-title { font-family: var(--font-body); font-size: 1.1rem; font-weight: 600; line-height: 1.5; letter-spacing: 0; margin-bottom: var(--space-2); }
 
 /* Monthly Giving: "Your monthly gift" cards, then the article */
 .give-ways.mg-manage { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 860px; margin: 0 auto; }
@@ -5128,4 +5129,141 @@ body.popular-sunny .ticket-choice.is-popular:hover {
 @media (max-width: 600px) {
   .rh-tickets .ticket-stacked .ticket-main { padding: var(--space-5) 20px; }
   .rh-tickets .ticket-stacked .ticket-text strong { font-size: min(1.4rem, 5.4vw); white-space: nowrap; }
+}
+
+/* Videos & More: Instagram posts as cards (client, call with CJ, 2026-11-24).
+   Three across, each with name and date, a 4:5 image and the caption. */
+.ig-grid-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); }
+.ig-card.ig-post {
+  display: flex; flex-direction: column;
+  aspect-ratio: auto;
+  border-radius: var(--radius-lg);
+  background: #fff;
+  color: var(--color-navy);
+  border: 1px solid rgba(24,23,51,.08);
+  box-shadow: 0 10px 30px rgba(24,23,51,.08);
+  text-decoration: none;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.ig-card.ig-post:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(24,23,51,.14); text-decoration: none; }
+.ig-card-head { display: flex; align-items: center; gap: var(--space-3); padding: 14px 16px; }
+.ig-card .ig-card-avatar { position: static; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #e1306c; transform: none; }
+.ig-card-who { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.ig-card-who strong { font-size: .95rem; }
+.ig-card-who small { font-size: .8rem; color: var(--color-text-muted); }
+.ig-card-logo { margin-left: auto; display: inline-flex; color: var(--color-navy); opacity: .55; }
+.ig-card-logo svg { width: 20px; height: 20px; }
+.ig-card-media { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--color-navy); color: #fff; }
+.ig-card .ig-card-media img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+.ig-card:hover .ig-card-media img { transform: scale(1.04); }
+.ig-card .ig-badge { top: 12px; right: 12px; }
+.ig-play {
+  position: absolute; z-index: 2; top: 50%; left: 50%;
+  width: 64px; height: 64px; margin: -32px 0 0 -32px;
+  border-radius: 50%;
+  background: rgba(24,23,51,.55);
+  box-shadow: 0 0 0 3px rgba(255,255,255,.85);
+  transition: transform .2s ease, background .2s ease;
+}
+.ig-play::after { content: ""; position: absolute; top: 50%; left: 54%; transform: translate(-50%, -50%); border-style: solid; border-width: 12px 0 12px 19px; border-color: transparent transparent transparent #fff; }
+.ig-card:hover .ig-play { transform: scale(1.08); background: var(--color-coral); }
+.ig-card-caption {
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  margin: 14px 16px 0; font-size: .95rem; line-height: 1.5; color: #2b2a45;
+}
+.ig-card-cta { margin: auto 16px 0; padding: 12px 0 16px; font-weight: 700; font-size: .92rem; color: var(--color-coral-dark); }
+.ig-card-cta span { display: inline-block; transition: transform .15s ease; }
+.ig-card:hover .ig-card-cta span { transform: translateX(4px); }
+@media (max-width: 1000px) { .ig-grid-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); } }
+/* Phones: swipe through the posts sideways instead of a 12-card column */
+@media (max-width: 600px) {
+  .ig-grid-cards {
+    display: flex; gap: var(--space-4);
+    overflow-x: auto; scroll-snap-type: x mandatory;
+    margin: 0 calc(-1 * var(--space-4)); padding: 4px var(--space-4) var(--space-5);
+    scrollbar-width: none;
+  }
+  .ig-grid-cards::-webkit-scrollbar { display: none; }
+  .ig-grid-cards .ig-card { flex: 0 0 84%; scroll-snap-align: center; }
+  .ig-card.ig-post:hover { transform: none; }
+}
+
+/* Payment: card logos under "Secure card payment" and the preview of
+   Elavon's Lightbox window (client, call with CJ, 2026-11-24) */
+.card-brands { display: flex; flex-wrap: wrap; gap: 8px; margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.card-brand {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 52px; height: 30px; padding: 0 8px;
+  border-radius: 6px; border: 1px solid rgba(24,23,51,.12); background: #fff;
+  font: 800 .66rem/1 var(--font-body); letter-spacing: .02em;
+}
+.card-visa { color: #1a1f71; font-style: italic; font-size: .8rem; }
+.card-mc { color: #eb001b; }
+.card-amex { color: #fff; background: #2e77bc; border-color: #2e77bc; }
+.card-disc { color: #e55c20; }
+.pay-modal {
+  position: fixed; inset: 0; z-index: 320;
+  display: grid; place-items: center;
+  padding: var(--space-4);
+  background: rgba(24,23,51,.7);
+  backdrop-filter: blur(3px);
+  overflow-y: auto;
+}
+.pay-modal[hidden] { display: none; }
+.pay-box {
+  position: relative; width: min(440px, 100%);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  box-shadow: 0 30px 80px rgba(0,0,0,.35);
+  color: var(--color-navy);
+}
+.pay-close {
+  position: absolute; top: 10px; right: 10px;
+  width: 36px; height: 36px; border: 0; border-radius: 50%;
+  background: #f1f2f6; color: var(--color-navy); font-size: 1.4rem; line-height: 1; cursor: pointer;
+}
+.pay-head { display: flex; align-items: center; gap: var(--space-3); padding-right: 40px; margin-bottom: var(--space-4); }
+.pay-lock { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: rgba(43,137,121,.12); color: var(--color-teal); flex: none; }
+.pay-lock svg { width: 20px; height: 20px; }
+.pay-head strong { display: block; font-family: var(--font-display); font-size: 1.2rem; }
+.pay-head small { color: var(--color-text-muted); font-size: .85rem; }
+.pay-amount { margin-left: auto; font-family: var(--font-display); font-size: 1.35rem; white-space: nowrap; }
+.pay-demo { margin: 0 0 var(--space-5); padding: 10px 12px; border-radius: 10px; background: #fff8d6; font-size: .85rem; line-height: 1.45; color: #4a4630; }
+.pay-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: var(--space-4); min-width: 0; }
+.pay-field label { font-size: .85rem; font-weight: 700; }
+.pay-field input {
+  width: 100%; height: 50px; padding: 0 14px;
+  border: 1.5px solid #d5d7e0; border-radius: 10px;
+  font: 500 1.08rem var(--font-body); letter-spacing: .04em; color: var(--color-navy);
+  font-variant-numeric: tabular-nums;
+}
+.pay-field input:focus { outline: none; border-color: var(--color-navy); box-shadow: 0 0 0 3px rgba(24,23,51,.12); }
+.pay-field input[aria-invalid="true"] { border-color: var(--color-coral-dark); box-shadow: 0 0 0 3px rgba(250,88,83,.18); }
+.pay-input-wrap { position: relative; }
+.pay-input-wrap input { padding-right: 104px; }
+.pay-brand { position: absolute; top: 50%; right: 10px; transform: translateY(-50%); }
+.pay-brand:empty { display: none; }
+.pay-brand.card-visa, .pay-brand.card-mc, .pay-brand.card-amex, .pay-brand.card-disc {
+  display: inline-flex; align-items: center; height: 26px; padding: 0 8px;
+  border-radius: 6px; border: 1px solid rgba(24,23,51,.12); background: #fff;
+  font: 800 .66rem/1 var(--font-body);
+}
+.pay-brand.card-amex { background: #2e77bc; color: #fff; }
+.pay-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.pay-error { min-height: 1.3em; margin: -4px 0 var(--space-3); color: var(--color-coral-dark); font-size: .88rem; font-weight: 600; }
+.pay-submit { width: 100%; justify-content: center; }
+.pay-done { text-align: center; padding: var(--space-3) 0 var(--space-2); }
+.pay-done-check {
+  display: inline-grid; place-items: center; width: 64px; height: 64px; margin-bottom: var(--space-3);
+  border-radius: 50%; background: var(--color-teal); color: #fff; font-size: 2rem; font-weight: 700;
+}
+.pay-done h3 { margin: 0 0 var(--space-2); }
+.pay-done p { margin: 0 0 var(--space-3); color: #2b2a45; }
+.pay-done .pay-done-note { font-size: .85rem; color: var(--color-text-muted); }
+.pay-foot { display: flex; align-items: center; justify-content: center; gap: 6px; margin: var(--space-4) 0 0; font-size: .8rem; color: var(--color-text-muted); }
+.pay-foot svg { width: 14px; height: 14px; flex: none; }
+@media (max-width: 600px) {
+  .pay-modal { place-items: end center; padding: 0; }
+  .pay-box { width: 100%; padding: var(--space-5) var(--space-4) var(--space-5); border-radius: 20px 20px 0 0; }
 }

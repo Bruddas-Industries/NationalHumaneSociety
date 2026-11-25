@@ -774,3 +774,182 @@
     });
   });
 })();
+
+// Payment preview (client, call with CJ, 2026-11-24). Submitting an entry or
+// donation form opens a lookalike of Elavon's Lightbox payment window. In
+// production Elavon's own window opens here instead and the card number goes
+// straight to Elavon. These fields have no name, live outside the page's
+// form, and nothing typed in them is sent anywhere or kept: they are cleared
+// when the window closes.
+(() => {
+  const forms = document.querySelectorAll('form[data-pay]');
+  if (!forms.length) return;
+  const lock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+  const modal = document.createElement('div');
+  modal.className = 'pay-modal';
+  modal.hidden = true;
+  modal.innerHTML = `
+    <div class="pay-box" role="dialog" aria-modal="true" aria-labelledby="pay-title">
+      <button type="button" class="pay-close" aria-label="Close">×</button>
+      <div class="pay-head">
+        <span class="pay-lock">${lock}</span>
+        <div><strong id="pay-title">Secure payment</strong><small>Processed by Elavon</small></div>
+        <span class="pay-amount" data-pay-amount></span>
+      </div>
+      <p class="pay-demo"><strong>Preview.</strong> On the live site this window comes from Elavon. Nothing you type here is sent anywhere, so please don't use a real card. Try 4111 1111 1111 1111.</p>
+      <div class="pay-fields">
+        <div class="pay-field">
+          <label for="pay-number">Card number</label>
+          <div class="pay-input-wrap"><input id="pay-number" data-cc="number" inputmode="numeric" autocomplete="off" placeholder="1234 1234 1234 1234"><span class="pay-brand" data-pay-brand></span></div>
+        </div>
+        <div class="pay-row">
+          <div class="pay-field"><label for="pay-exp">Expiration date</label><input id="pay-exp" data-cc="exp" inputmode="numeric" autocomplete="off" placeholder="MM / YY" maxlength="7"></div>
+          <div class="pay-field"><label for="pay-cvv">Security code</label><input id="pay-cvv" data-cc="cvv" inputmode="numeric" autocomplete="off" placeholder="123" maxlength="3"></div>
+        </div>
+        <p class="pay-error" role="alert" data-pay-error></p>
+        <button type="button" class="btn btn-primary btn-lg pay-submit" data-pay-submit></button>
+      </div>
+      <div class="pay-done" hidden>
+        <span class="pay-done-check" aria-hidden="true">✓</span>
+        <h3 data-pay-done-title></h3>
+        <p data-pay-done-text></p>
+        <p class="pay-done-note">Preview only: nothing was charged or sent.</p>
+        <button type="button" class="btn btn-secondary pay-close-btn">Close</button>
+      </div>
+      <p class="pay-foot">${lock}<span>Secured by Elavon. Card details never reach our website.</span></p>
+    </div>`;
+  document.body.appendChild(modal);
+  const $ = (sel) => modal.querySelector(sel);
+  const num = $('[data-cc="number"]'), exp = $('[data-cc="exp"]'), cvv = $('[data-cc="cvv"]');
+  const brandEl = $('[data-pay-brand]'), errEl = $('[data-pay-error]');
+  const fields = $('.pay-fields'), done = $('.pay-done');
+  let lastFocus = null, kind = 'entry';
+
+  const brandOf = (d) => /^3[47]/.test(d) ? 'amex' : /^4/.test(d) ? 'visa'
+    : /^(5[1-5]|2[2-7])/.test(d) ? 'mc' : /^(6011|65|64[4-9])/.test(d) ? 'disc' : '';
+  const brandName = { visa: 'Visa', mc: 'Mastercard', amex: 'Amex', disc: 'Discover' };
+  const digits = (v) => v.replace(/\D/g, '');
+  const groupCard = (d) => (brandOf(d) === 'amex'
+    ? [d.slice(0, 4), d.slice(4, 10), d.slice(10, 15)]
+    : d.match(/.{1,4}/g) || []).filter(Boolean).join(' ');
+  const formatExp = (d) => {
+    if (d.length === 1 && d > '1') d = '0' + d;          // "4" becomes "04"
+    return d.length > 2 ? `${d.slice(0, 2)} / ${d.slice(2, 4)}` : d;
+  };
+  // Re-format while keeping the caret after the same digit.
+  const reformat = (input, fmt, max) => {
+    const pos = input.selectionStart || 0;
+    const before = digits(input.value.slice(0, pos)).length;
+    let d = digits(input.value).slice(0, max());
+    const out = fmt(d);
+    input.value = out;
+    let i = 0, seen = 0;
+    while (i < out.length && seen < before) { if (/\d/.test(out[i])) seen++; i++; }
+    if (document.activeElement === input) input.setSelectionRange(i, i);
+  };
+  const cardMax = () => (brandOf(digits(num.value)) === 'amex' ? 15 : 16);
+  num.addEventListener('input', () => {
+    reformat(num, groupCard, cardMax);
+    const b = brandOf(digits(num.value));
+    brandEl.textContent = b ? brandName[b] : '';
+    brandEl.className = 'pay-brand' + (b ? ` card-${b}` : '');
+    cvv.maxLength = b === 'amex' ? 4 : 3;
+    cvv.placeholder = b === 'amex' ? '1234' : '123';
+    if (digits(num.value).length === cardMax()) exp.focus();
+  });
+  exp.addEventListener('keydown', (e) => {
+    // Backspace right after " / " removes the month's last digit too.
+    if (e.key === 'Backspace' && exp.selectionStart === exp.selectionEnd && / \/ $/.test(exp.value.slice(0, exp.selectionStart))) {
+      e.preventDefault();
+      exp.value = exp.value.slice(0, 1);
+    }
+  });
+  exp.addEventListener('input', () => {
+    // A first digit of 2-9 can only be a month like 04: add the 0 and put
+    // the caret after it, so the next digit lands in the year.
+    const first = digits(exp.value);
+    if (first.length === 1 && first > '1') { exp.value = '0' + first; exp.setSelectionRange(2, 2); }
+    reformat(exp, formatExp, () => 4);
+    if (digits(exp.value).length === 4) cvv.focus();
+  });
+  cvv.addEventListener('input', () => { cvv.value = digits(cvv.value).slice(0, cvv.maxLength); });
+
+  const luhn = (d) => {
+    let sum = 0;
+    for (let i = 0; i < d.length; i++) {
+      let n = +d[d.length - 1 - i];
+      if (i % 2) { n *= 2; if (n > 9) n -= 9; }
+      sum += n;
+    }
+    return d.length > 11 && sum % 10 === 0;
+  };
+  const check = () => {
+    const d = digits(num.value), e = digits(exp.value), c = digits(cvv.value);
+    if (!luhn(d) || d.length !== cardMax()) return [num, 'Please check your card number.'];
+    const m = +e.slice(0, 2), y = 2000 + +e.slice(2, 4), now = new Date();
+    if (e.length !== 4 || m < 1 || m > 12) return [exp, 'Please enter the expiration date as MM / YY.'];
+    if (y < now.getFullYear() || (y === now.getFullYear() && m < now.getMonth() + 1)) return [exp, 'This card has expired.'];
+    if (c.length !== cvv.maxLength) return [cvv, `Please enter the ${cvv.maxLength}-digit security code.`];
+    return null;
+  };
+
+  const close = () => {
+    modal.hidden = true;
+    [num, exp, cvv].forEach((i) => { i.value = ''; i.removeAttribute('aria-invalid'); });
+    brandEl.textContent = ''; brandEl.className = 'pay-brand'; errEl.textContent = '';
+    document.documentElement.classList.remove('menu-open');
+    if (lastFocus) lastFocus.focus();
+  };
+  $('[data-pay-submit]').addEventListener('click', () => {
+    [num, exp, cvv].forEach((i) => i.removeAttribute('aria-invalid'));
+    const problem = check();
+    if (problem) {
+      errEl.textContent = problem[1];
+      problem[0].setAttribute('aria-invalid', 'true');
+      problem[0].focus();
+      return;
+    }
+    errEl.textContent = '';
+    fields.hidden = true;
+    done.hidden = false;
+    $('[data-pay-done-title]').textContent = kind === 'donate' ? 'Thank you for your gift!' : "Thank you, you're entered!";
+    $('[data-pay-done-text]').textContent = kind === 'donate'
+      ? 'A receipt for your tax-deductible donation is on its way to your email.'
+      : "We'll email your confirmation and ticket numbers within 48 hours.";
+    $('.pay-close-btn').focus();
+  });
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal || e.target.closest('.pay-close, .pay-close-btn')) close();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) close(); });
+
+  forms.forEach((form) => form.addEventListener('submit', () => {
+    kind = form.dataset.pay;
+    let amount = '', label = '';
+    if (kind === 'donate') {
+      const active = form.querySelector('.amount-btn.is-active');
+      const activeMode = form.querySelector('.donate-toggle button.is-active');
+      const monthly = !activeMode || activeMode.dataset.mode === 'monthly';
+      let value = active && active.dataset.amount !== 'other' ? active.dataset.amount : '';
+      if (!value) {
+        const other = form.querySelector('input[inputmode="decimal"]');
+        value = other ? other.value.replace(/[^\d.]/g, '') : '';
+      }
+      amount = value ? `$${value}` : '';
+      label = amount ? `Give ${amount}${monthly ? ' monthly' : ''}` : 'Give now';
+      if (monthly && amount) amount += '/mo';
+    } else {
+      const total = form.querySelector('[data-sum="total"]');
+      amount = total && /\$/.test(total.textContent) ? total.textContent.trim() : '';
+      label = amount ? `Pay ${amount}` : 'Pay now';
+    }
+    $('[data-pay-amount]').textContent = amount;
+    $('[data-pay-submit]').textContent = label;
+    fields.hidden = false;
+    done.hidden = true;
+    lastFocus = form.querySelector('[type="submit"]');
+    modal.hidden = false;
+    document.documentElement.classList.add('menu-open');
+    num.focus();
+  }));
+})();
