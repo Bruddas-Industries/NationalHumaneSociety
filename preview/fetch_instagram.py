@@ -27,7 +27,10 @@ IMG_DIR = HERE / "assets" / "img" / "ig"
 
 IG_ACCOUNT_ID = "17841402395422622"   # @nationalhumane (Instagram business account)
 API = f"https://graph.facebook.com/v21.0/{IG_ACCOUNT_ID}/media"
-LIMIT = 12
+# The feed shows 12 and "Load more" adds the rest (client, call with CJ,
+# 2026-12-01). The WordPress site pages through every post on its server; the
+# prototype keeps a snapshot of the latest 48.
+LIMIT = 48
 # Posts the current site hides from its feed (from its page code)
 SKIP_SHORTCODES = ["DYyRDFFPAb1", "DaNyXJDIhr-"]
 
@@ -60,20 +63,25 @@ def main():
 
     query = urllib.parse.urlencode({
         "fields": "id,caption,media_type,media_url,thumbnail_url,permalink,timestamp",
-        "limit": LIMIT + len(SKIP_SHORTCODES),
+        "limit": 50,
         "access_token": token,
     })
-    try:
-        with urllib.request.urlopen(f"{API}?{query}", timeout=30) as resp:
-            data = json.load(resp)
-    except urllib.error.HTTPError as e:
-        detail = e.read().decode("utf-8", "replace")
-        fail(f"Instagram API error {e.code}: {detail}", token)
-    except urllib.error.URLError as e:
-        fail(f"could not reach the Instagram API: {e.reason}", token)
+    items, url = [], f"{API}?{query}"
+    # Follow the API's "next" pages until there are enough posts
+    while url and len(items) < LIMIT + len(SKIP_SHORTCODES) + 10:
+        try:
+            with urllib.request.urlopen(url, timeout=30) as resp:
+                data = json.load(resp)
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode("utf-8", "replace")
+            fail(f"Instagram API error {e.code}: {detail}", token)
+        except urllib.error.URLError as e:
+            fail(f"could not reach the Instagram API: {e.reason}", token)
+        items += data.get("data", [])
+        url = (data.get("paging") or {}).get("next")
 
     posts = []
-    for item in data.get("data", []):
+    for item in items:
         permalink = item.get("permalink", "")
         m = re.search(r"/(p|reel|tv)/([A-Za-z0-9_-]+)", permalink)
         if not m or m.group(2) in SKIP_SHORTCODES:

@@ -2202,6 +2202,12 @@ def more_wall():
     return '    <div class="more-wall">\n' + "\n".join(items) + "\n    </div>"
 
 
+# Instagram feed: the first 12 posts show; "Load more" adds 6 at a time
+# (client, call with CJ, 2026-12-01).
+IG_FEED_FIRST = 12
+IG_FEED_STEP = 6
+
+
 # "Our Instagram": a snapshot from fetch_instagram.py when there is one
 # (instagram_feed.json), otherwise six placeholder tiles.
 def instagram_feed():
@@ -2223,7 +2229,8 @@ def instagram_feed():
         is_video = p["media_type"] == "VIDEO"
         badge = '<span class="ig-badge">▶ Video</span>' if is_video else ""
         play = '<span class="ig-play" aria-hidden="true"></span>' if is_video else ""
-        tiles.append(f"""      <a class="ig-post ig-card" href="{html.escape(p['permalink'])}" target="_blank" rel="noopener" data-ig="{p['kind']}/{p['shortcode']}">
+        more = " hidden data-ig-more" if len(tiles) >= IG_FEED_FIRST else ""
+        tiles.append(f"""      <a class="ig-post ig-card" href="{html.escape(p['permalink'])}" target="_blank" rel="noopener" data-ig="{p['kind']}/{p['shortcode']}"{more}>
         <span class="ig-card-head">
           <img class="ig-card-avatar" src="assets/img/ig-profile.jpg" alt="" width="36" height="36" loading="lazy">
           <span class="ig-card-who"><strong>{C.INSTAGRAM_HANDLE}</strong><small>{when.strftime("%B")} {when.day}, {when.year}</small></span>
@@ -2238,7 +2245,17 @@ def instagram_feed():
         <span class="ig-card-cta">{"Watch" if is_video else "View"} on Instagram <span aria-hidden="true">→</span></span>
       </a>""")
     # The snapshot note was removed after the client went through it (call 5).
-    return "", '    <div class="ig-grid ig-grid-posts ig-grid-cards">\n' + "\n".join(tiles) + "\n    </div>"
+    grid = '    <div class="ig-grid ig-grid-posts ig-grid-cards" data-ig-grid>\n' + "\n".join(tiles) + "\n    </div>"
+    if len(tiles) > IG_FEED_FIRST:
+        # nav.js shows IG_FEED_STEP more per press; when none are left the
+        # button gives way to "See more on Instagram".
+        grid += f"""
+    <div class="ig-more" data-ig-more-wrap data-step="{IG_FEED_STEP}">
+      <button type="button" class="btn btn-secondary btn-lg ig-more-btn" data-ig-more-btn>Load more posts <span aria-hidden="true">↓</span></button>
+      <span class="ig-more-end" hidden>{instagram_button("See more on Instagram")}</span>
+      <p class="ig-more-count" aria-live="polite" data-ig-more-count></p>
+    </div>"""
+    return "", grid
 
 
 IG_FEED_NOTE, IG_FEED_GRID = instagram_feed()

@@ -956,3 +956,38 @@
     num.focus();
   }));
 })();
+
+// Instagram feed "Load more" (client, call with CJ, 2026-12-01): shows the
+// next few hidden posts per press, moves focus to the first new one, and
+// swaps in "See more on Instagram" when the snapshot runs out.
+(() => {
+  const wrap = document.querySelector('[data-ig-more-wrap]');
+  if (!wrap) return;
+  const btn = wrap.querySelector('[data-ig-more-btn]');
+  const end = wrap.querySelector('.ig-more-end');
+  const count = wrap.querySelector('[data-ig-more-count]');
+  const step = +wrap.dataset.step || 6;
+  const all = document.querySelectorAll('[data-ig-grid] .ig-card');
+  const update = () => {
+    const shown = [...all].filter((c) => !c.hidden).length;
+    count.textContent = `Showing ${shown} of ${all.length} recent posts`;
+    if (shown >= all.length) { btn.hidden = true; end.hidden = false; }
+  };
+  btn.addEventListener('click', () => {
+    const next = [...document.querySelectorAll('[data-ig-grid] [data-ig-more][hidden]')].slice(0, step);
+    next.forEach((c) => { c.hidden = false; c.classList.add('is-new'); });
+    if (next[0]) {
+      next[0].focus({ preventScroll: true });
+      // Phones: the posts are a sideways swipe row, so slide it to the first
+      // new post (on desktop they appear below and stay where they are).
+      const grid = next[0].parentElement;
+      if (grid.scrollWidth > grid.clientWidth + 4) {
+        // Instant: a smooth scroll fights the row's scroll-snap and can stop
+        // short. The new posts fade in, so the jump doesn't feel abrupt.
+        next[0].scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'instant' });
+      }
+    }
+    update();
+  });
+  update();
+})();

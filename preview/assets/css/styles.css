@@ -5285,3 +5285,12 @@ body.popular-sunny .ticket-choice.is-popular:hover {
 }
 .hiw-npn-chip span { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--color-teal); color: #fff; font-size: .75rem; }
 .de-partner-links .site-link-globe { flex: none; }
+
+/* Instagram feed "Load more" */
+.ig-card[hidden] { display: none; }
+.ig-more { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); margin-top: var(--space-7); }
+.ig-more-count { margin: 0; font-size: .88rem; color: var(--color-text-muted); }
+.ig-card.is-new { animation: igIn .45s ease both; }
+@keyframes igIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ig-card.is-new { animation: none; } }
+@media (max-width: 600px) { .ig-more { margin-top: var(--space-4); } }
