@@ -525,7 +525,7 @@ PET_TIPS_CLOSING = (
 VET_GENERAL = [
     ("The Pet Fund", "https://www.thepetfund.com/"),
     ("Brown Dog Foundation", "https://www.browndogfoundation.org/home"),
-    ("Canine Cancer Awareness", "https://www.caninecancerawareness.org"),
+    ("National Canine Cancer Foundation", "https://wearethecure.org/"),
 ]
 VET_BREED = [
     ("CorgiAid", "http://www.corgiaid.org/"),
@@ -538,20 +538,17 @@ VET_WORKING_DOG = [
 # state -> [(name, url, note html)]
 VET_STATES = [
     ("California", [
-        ("Voice for the Animals Foundation, Helping Friends Program", "http://vftafoundation.org/", ""),
+        ("Voice for the Animals Foundation, Helping Friends Program", "https://www.vftafoundation.org/", ""),
         ("SHARE Marin Humane Society", "https://www.marinhumane.org/", ""),
-        ("PAWS San Diego", "http://www.pawssdc.org/", ""),
         ("PAWS Los Angeles", "http://www.pawsla.org/", ""),
-        ("PAWS San Francisco", "https://www.pawssf.org", ""),
+        ("PAWS (Pets Are Wonderful Support), Shanti Project", "https://www.shanti.org/programs-services/pets-are-wonderful-support/", ""),
     ]),
-    ("Colorado", [("Max Fund", "https://www.maxfund.org", "")]),
-    ("Connecticut", [("Manchester Area Network on AIDS AID-A-PET", "http://www.mana-ct.net/Aid-A-Pet.html", "")]),
+    ("Colorado", [("True Companions", "https://truecompanions.org/", "")]),
     ("District of Columbia", [("PETS-DC", "http://www.petsdc.org/", "")]),
     ("Georgia", [("PALS - Pets Are Loving Support", "http://www.palsatlanta.org/", "")]),
     ("Massachusetts", [
         ("Massachusetts SPCA", "https://www.mspca.org/",
          "Provides financial assistance for pet owners receiving services at one of its three medical centers:"),
-        ("Phinney's Friends (MSPCA)", "http://www.mspca.org/site/PageServer?pagename=advo_Phinney_Friends_HIV_AIDS", ""),
         ("The Sampson Fund", "https://www.sampsonfund.org",
          "The fund is to benefit companion animals of Cape Cod and the adjacent islands of Nantucket and Martha's Vineyard."),
     ]),
@@ -564,8 +561,8 @@ VET_STATES = [
         ("NY S.A.V.E Inc.", "https://www.nysave.org/", ""),
         ("Humane Society of Lollypop Farm", "https://www.lollypop.org/", ""),
     ]),
-    ("Rhode Island", [("RIVMA Companion Animal Foundation", "http://www.companionanimalfoundation.org/", "")]),
-    ("Texas", [("SPCA of Texas", "http://www.spca.org/site/PageServer?pagename=programs_socialservices_2004#petomeals", "")]),
+    ("Rhode Island", [("RIVMA Companion Animal Foundation", "https://ripets.org/", "")]),
+    ("Texas", [("SPCA of Texas", "https://spca.org/", "")]),
     ("Washington", [("Pet Project: Seattle-King County Humane Society", "https://www.seattlehumane.org/", "")]),
 ]
 
@@ -648,10 +645,11 @@ HURRICANE_INTRO = ("Stock up on nonperishables well ahead of time, add perishabl
                    "in sturdy containers (duffel bags, covered trash containers, etc.) that can be carried easily.")
 # The two websites named in the first "Major Dos" item, shown as references.
 # Written without "www." so the long name doesn't leave a gap when it wraps.
-# petsallowed-hotels.com no longer resolves (checked 2026-10-22); in the client note.
+# petsallowed-hotels.com no longer exists; BringFido replaces it (client,
+# call with CJ, 2026-11-24).
 HURRICANE_SOURCES = [
     ("petswelcome.com", "https://www.petswelcome.com/"),
-    ("petsallowed-hotels.com", "https://www.petsallowed-hotels.com/"),
+    ("bringfido.com", "https://www.bringfido.com/lodging/"),
 ]
 HURRICANE_KIT_INTRO = "Place the following items in a waterproof container so you're ready to go if you need to evacuate."
 HURRICANE_AFTER = ("Planning and preparation will help you weather the disaster, but your home may be a very "
@@ -682,7 +680,7 @@ HURRICANE_DONTS = [
     "Don't leave your pet at a boarding facility in the strike zone. There's no guarantee they have an evacuation plan.",
 ]
 HURRICANE_DOS = [
-    "Choose an evacuation destination in advance of an evacuation order. Consider pet-friendly hotels, family, friends, and boarding facilities outside of the danger area. Pet friendly hotels can be found by visiting two websites petswelcome.com or petsallowed-hotels.com. If you don't have a computer, you can also visit a local library or the LA/SPCA.",
+    "Choose an evacuation destination in advance of an evacuation order. Consider pet-friendly hotels, family, friends, and boarding facilities outside of the danger area. Pet friendly hotels can be found by visiting two websites petswelcome.com or bringfido.com. If you don't have a computer, you can also visit a local library or the LA/SPCA.",
     "Call or check the website of the Louisiana Department of Agriculture &amp; Forestry or the LA/SPCA to find out where pet-friendly shelters may be located. These should be used as a last resort; they fill quickly on a first-come, first-served basis. You will be required to care for your pet so staying close-by the pet-friendly shelter is required.",
     "Check your pet's boarding facility's evacuation plans before going on vacation. Many veterinarians were forced to leave their clients' pets behind when Hurricane Katrina threatened New Orleans. Some people who boarded their pets while on vacation were unable to get back and their pets died. Make sure your boarding facility has a plan in advance in case you are unable to come home to retrieve your pet.",
     "Keep a hurricane-ready pack for your pet so you can pick up and go without forgetting important items.",
@@ -693,7 +691,7 @@ HURRICANE_MUST_HAVES = [
         "Mark your name, address, and phone number on the carrier and that of an alternate contact outside the strike zone.",
     ]),
     ("Proper Identification", [
-        "Get a properly fitted collar with up-to-date rabies and identification tags. Add a phone number that will allow you to be reached outside the disaster zone. LA/SPCA is giving away free tags for a limited time.",
+        "Get a properly fitted collar with up-to-date rabies and identification tags. Add a phone number that will allow you to be reached outside the disaster zone.",
         "Microchip your pet. A microchip ensures that your pet is identified in case his/her collar/tag is lost. Make sure your address is up-to-date with the microchipping company.",
     ]),
     ("Health Records &amp; Medication", [
@@ -718,11 +716,14 @@ DELAWARE_FACTS = [
 # Was "In the past NHS has given to Delaware Humane Society and Faithful
 # Friends."; reworded (CJ, 2026-10-22) since the cards below name them.
 DELAWARE_PARTNERS_LINE = "Over the years, NHS has proudly given to these Delaware animal shelters."
-# (name, cover colour, website or None). "Delaware Humane Society" has no link
-# until NHS confirms the name (see the client note on the page).
+# (name, cover colour, website or None, phone or None, note or None).
+# Client (call with CJ, 2026-12-01): "Delaware Humane Association", linked to
+# Humane Animal Partners, which it merged into in 2022, with their phone.
 DELAWARE_PARTNERS = [
-    ("Delaware Humane Society", "teal", None),
-    ("Faithful Friends", "orange", ("https://faithfulfriends.us/", "Visit Faithful Friends")),
+    ("Delaware Humane Association", "teal",
+     ("https://humaneanimalpartners.org/", "Visit Humane Animal Partners"), "302-571-0111",
+     "Now part of Humane Animal Partners"),
+    ("Faithful Friends", "orange", ("https://faithfulfriends.us/", "Visit Faithful Friends"), None, None),
 ]
 
 # Wills & Estates: wording as on the current page (with the clean-ups noted
@@ -899,6 +900,32 @@ BLOG_SAMPLE_SLUG = "how-your-10-monthly-donation-really-helps-shelter-animals"
 INSTAGRAM_HANDLE = "nationalhumane"
 INSTAGRAM_FEATURED = "https://www.instagram.com/p/DX8EX5HvPh_/"
 # ("photo", image file) or ("vimeo", video id)
+# "And more" items that are also posts on @nationalhumane's Instagram, with
+# the post's shortcode. Compared against ALL 1,006 posts (pulled through the
+# Graph API on 2026-12-01; perceptual-hash ranking, then checked by eye):
+# every one of the 18 items is an Instagram post. build.py hides these
+# (HIDE_MORE_IG_DUPLICATES); with all of them hidden the section is dropped.
+MORE_IN_IG_FEED = {
+    "videos-more-01.jpg": "DLDnaHAp-mK",
+    "1121408430": "DGo1pq8pgNO",      # "Every moment outside the cage"
+    "videos-more-02.jpg": "DIM6R96pEun",
+    "1121408406": "DDQhvRNpR9W",      # "Just need the time to adjust"
+    "1121408389": "C18gvugtBnk",      # also posted again as DCaAI45yK1Z
+    "1121408461": "DJxOyrdp6tw",      # "A little treat"
+    "1121408444": "DIFFyGdpUJ3",      # "Showing love to the shelter's gentle giant"
+    "videos-more-03.jpg": "DdXve8NxVt7",  # also DLoIj0opsR1
+    "videos-more-04.jpg": "DKAXgTMJS7y",
+    "1121408417": "DFT8rx4JN-v",      # "This is your sign to visit your local shelter"
+    "videos-more-05.jpg": "DJDWX06pSSB",
+    "videos-more-06.jpg": "DH4d3xkpef0",
+    "1121408484": "DKYRXzGJTv5",      # "If you're looking for a sign to adopt"
+    "videos-more-07.jpg": "DKQSL8KBGzm",
+    "videos-more-08.jpg": "DFbesEHJ5De",
+    "1121408501": "DLOYOtkphWf",      # "Not broken"
+    "videos-more-09.jpg": "DHbazubpBNF",
+    "videos-more-10.jpg": "DCPYoFNpx9G",
+}
+
 VIDEOS_AND_MORE = [
     ("photo", "videos-more-01.jpg"),
     ("vimeo", "1121408430"),

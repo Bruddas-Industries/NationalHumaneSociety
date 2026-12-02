@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Gayathri:wght@400;700&family=Paytone+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Gayathri:wght@400;700&family=Paytone+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body class="is-interior popular-sunny ends-on-colour">
@@ -101,7 +101,7 @@
         <p>Thank you for making the National Humane Society and the animals we serve a part of your life.</p>
       </blockquote>
     </div>
-    <form class="donate-widget donate-form" id="donation" data-donate onsubmit="event.preventDefault(); alert('Preview only — donations are not submitted.');">
+    <form class="donate-widget donate-form" id="donation" data-donate data-pay="donate" onsubmit="event.preventDefault();">
         <div class="donate-step"><span class="step-num donate-step-num" aria-hidden="true">1</span><h3>Choose your donation</h3></div>
       <div class="donate-toggle">
         <button type="button" class="is-active" data-mode="monthly">Monthly</button>
@@ -136,9 +136,10 @@
       <div class="form-grid">
         <div class="donate-secure">
           <span class="donate-secure-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></span>
-        <div class="payment-placeholder">
+        <div class="payment-placeholder payment-lightbox">
           <strong>Secure card payment</strong>
-          <p>Preview only. In production the card number, expiry and security code are typed into a field hosted by the payment processor, so card details never pass through or get stored on this website.</p>
+          <p>When you continue, a secure payment window from our card processor, Elavon, opens on this page. Your card details go straight to Elavon and are never stored on our website.</p>
+          <ul class="card-brands" aria-label="Cards accepted"><li class="card-brand card-visa">VISA</li><li class="card-brand card-mc">Mastercard</li><li class="card-brand card-amex">AMEX</li><li class="card-brand card-disc">DISCOVER</li></ul>
         </div>
         </div>
         <button type="submit" class="btn btn-primary btn-lg btn-donate donate-cta donate-submit"><span class="donate-heart" aria-hidden="true">♥</span><span class="donate-cta-label">Donate $25 monthly</span></button>

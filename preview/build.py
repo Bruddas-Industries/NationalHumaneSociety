@@ -16,6 +16,7 @@ footer templates, and each PAGE entry becomes a page template.
 """
 
 import html
+import datetime
 import json
 import re
 import sys
@@ -260,7 +261,7 @@ def page(title, slug, body, status="live", description=None):
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Gayathri:wght@400;700&family=Paytone+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Gayathri:wght@400;700&family=Paytone+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body class="{body_class}">
@@ -366,10 +367,49 @@ def ticket_tiers(kind):
     return '    <div class="tier-grid">\n' + "\n".join(cards) + "\n    </div>"
 
 
-PAYMENT_BLOCK = """        <div class="payment-placeholder">
+# How It Works closing card: how "No purchase is necessary" is shown. The
+# client doesn't want it to read as a heading (call with CJ, 2026-12-01).
+#   "lead"    - bold first words of the paragraph (default)
+#   "chip"    - a small badge with a check mark above the paragraph
+#   "heading" - the earlier small heading
+HIW_NO_PURCHASE_STYLE = "lead"
+_HIW_MAIL_IN = f'To enter without buying a ticket, send a self-addressed stamped envelope to NHS, {", ".join(C.ADDRESS_LINES[1:])}.'
+if HIW_NO_PURCHASE_STYLE == "chip":
+    HIW_NO_PURCHASE = f"""      <p class="hiw-npn-chip"><span aria-hidden="true">✓</span> No purchase necessary</p>
+      <p class="tips-closing-text">{_HIW_MAIL_IN}</p>"""
+elif HIW_NO_PURCHASE_STYLE == "heading":
+    HIW_NO_PURCHASE = f"""      <h2 class="hiw-light-title">No purchase is necessary</h2>
+      <p class="tips-closing-text">{_HIW_MAIL_IN}</p>"""
+else:
+    HIW_NO_PURCHASE = f"""      <p class="tips-closing-text hiw-npn-lead"><strong>No purchase is necessary.</strong> {_HIW_MAIL_IN}</p>"""
+
+# Payment (client, call with CJ, 2026-11-24): show what paying will look
+# like. In production NHS's Elavon Converge account opens its Lightbox, a
+# secure payment window over the page, when the form is submitted (SAQ A: the
+# card number goes straight to Elavon). The prototype opens a lookalike
+# window (nav.js, [data-pay]) whose card fields format as you type. Those
+# fields have no name, sit outside the page's form and send nothing anywhere.
+# False goes back to the plain "Secure card payment" note and a preview alert.
+PAYMENT_LIGHTBOX_PREVIEW = True
+
+CARD_BRANDS = "".join(f'<li class="card-brand card-{k}">{n}</li>' for k, n in
+                      [("visa", "VISA"), ("mc", "Mastercard"), ("amex", "AMEX"), ("disc", "DISCOVER")])
+
+if PAYMENT_LIGHTBOX_PREVIEW:
+    PAYMENT_BLOCK = f"""        <div class="payment-placeholder payment-lightbox">
+          <strong>Secure card payment</strong>
+          <p>When you continue, a secure payment window from our card processor, Elavon, opens on this page. Your card details go straight to Elavon and are never stored on our website.</p>
+          <ul class="card-brands" aria-label="Cards accepted">{CARD_BRANDS}</ul>
+        </div>"""
+    ENTRY_SUBMIT_ATTRS = 'data-pay="entry" onsubmit="event.preventDefault();"'
+    DONATE_SUBMIT_ATTRS = 'data-pay="donate" onsubmit="event.preventDefault();"'
+else:
+    PAYMENT_BLOCK = """        <div class="payment-placeholder">
           <strong>Secure card payment</strong>
           <p>Preview only. In production the card number, expiry and security code are typed into a field hosted by the payment processor, so card details never pass through or get stored on this website.</p>
         </div>"""
+    ENTRY_SUBMIT_ATTRS = "onsubmit=\"event.preventDefault(); alert('Preview only — entries are not submitted.');\""
+    DONATE_SUBMIT_ATTRS = "onsubmit=\"event.preventDefault(); alert('Preview only — donations are not submitted.');\""
 
 PERSON_FIELDS = """        <div class="form-row"><label>Full name</label><input type="text" autocomplete="name" required></div>
         <div class="grid grid-2">
@@ -541,7 +581,7 @@ def entry_form(kind):
       <p class="eyebrow">{title}</p>
       <h2>{heading}</h2>
     </div>
-    <form class="{form_class}" data-entry onsubmit="event.preventDefault(); alert('Preview only — entries are not submitted.');">
+    <form class="{form_class}" data-entry {ENTRY_SUBMIT_ATTRS}>
 {layout}
     </form>
   </div>
@@ -1777,8 +1817,7 @@ HOW_IT_WORKS_BODY = page_hero(
   <div class="container">
     <div class="tips-closing-card">
       <p class="eyebrow">Good to know</p>
-      <h2 class="hiw-light-title">No purchase is necessary</h2>
-      <p class="tips-closing-text">To enter without buying a ticket, send a self-addressed stamped envelope to NHS, {", ".join(C.ADDRESS_LINES[1:])}.</p>
+{HIW_NO_PURCHASE}
       <div class="hiw-actions">
         <a class="btn btn-primary" href="sweepstakes-rules.html">Read the full rules</a>
         <a class="btn btn-secondary" href="faq.html">Read the FAQ</a>
@@ -1958,7 +1997,7 @@ DONATE_BODY = page_hero(
         <p>Thank you for making the National Humane Society and the animals we serve a part of your life.</p>
       </blockquote>
     </div>
-    <form class="donate-widget donate-form" id="donation" data-donate onsubmit="event.preventDefault(); alert('Preview only — donations are not submitted.');">
+    <form class="donate-widget donate-form" id="donation" data-donate {DONATE_SUBMIT_ATTRS}>
 {donate_step(1, "Choose your donation")}
 {DONATE_TOGGLE}
       <div class="amount-grid">
@@ -2033,7 +2072,6 @@ BLOG_BODY = page_hero(
       </div>
     </div>
 {blog_filter_bar()}
-    {review_note("<p>All 81 articles from the current site are listed. Only <em>How Your $10 Monthly Donation Really Helps Shelter Animals</em> opens inside the preview, as the article template; the others open the current site until the posts are migrated in the WordPress build.</p>")}
 {blog_cards(C.BLOG_POSTS, filterable=True)}
     <div class="text-center" style="margin-top:var(--space-6)">
       <button type="button" class="btn btn-secondary" data-show-more>Show more articles</button>
@@ -2062,7 +2100,6 @@ BLOG_POST_BODY = f"""
 
 <section class="section article-section">
   <div class="container-narrow prose article">
-    {review_note("<p>This article is copied from the current site as far as the first section, to show the article layout. Further down, the published post promises annual impact reports, personalized updates for monthly donors and the option to designate a gift to a specific fund — none of which the current site offers. Worth confirming before it is carried over.</p>")}
     <p class="article-lead">In 2025, an estimated 5.8 million dogs and cats entered U.S. shelters and rescues—a 2% decrease from the previous year, according to Shelter Animals Count's 2025 Annual Data Report. While that's encouraging progress, the numbers remain staggering: about 4.2 million animals were adopted (a modest 0.7% increase), but roughly 597,000 were euthanized, and 757,000 experienced non-live outcomes overall (a slight 1% decline). The national save rate holds steady at around 82%, with two out of three shelters achieving no-kill status (90%+ live release rate). These figures represent real animals facing uncertainty due to overcrowding, medical emergencies, economic surrenders, and limited shelter resources.</p>
 
     <div class="article-stats" aria-label="2025 shelter figures from the article">
@@ -2141,12 +2178,21 @@ def instagram_button(label=None, cls=""):
             f'{INSTAGRAM_ICON}<span>{label}</span></a>')
 
 
+# Client (call with CJ, 2026-11-24 / 12-01): hide "And more" photos and
+# videos that are also posts on NHS's Instagram (C.MORE_IN_IG_FEED). All 18
+# turned out to be, so the whole "And more" section is dropped. False shows
+# them all again.
+HIDE_MORE_IG_DUPLICATES = True
+
+
 def more_wall():
     """The "And More" wall: photos and vertical Vimeo videos in a masonry
     layout (CSS columns), in the live page's order."""
     items = []
     n_photo = n_video = 0
     for kind, value in C.VIDEOS_AND_MORE:
+        if HIDE_MORE_IG_DUPLICATES and value in C.MORE_IN_IG_FEED:
+            continue
         if kind == "photo":
             n_photo += 1
             items.append(f"""      <figure class="more-item more-photo"><img src="assets/img/{value}" alt="National Humane Society on Instagram, photo {n_photo}" loading="lazy" decoding="async"></figure>""")
@@ -2154,6 +2200,12 @@ def more_wall():
             n_video += 1
             items.append(f"""      <figure class="more-item more-video"><div class="more-video-frame" data-embed>{embed_loader(fallback=(f"https://vimeo.com/{value}", "Taking a while? Watch on Vimeo →"))}<iframe src="https://player.vimeo.com/video/{value}?title=0&amp;byline=0&amp;portrait=0" title="National Humane Society video {n_video}" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen></iframe></div></figure>""")
     return '    <div class="more-wall">\n' + "\n".join(items) + "\n    </div>"
+
+
+# Instagram feed: the first 12 posts show; "Load more" adds 6 at a time
+# (client, call with CJ, 2026-12-01).
+IG_FEED_FIRST = 12
+IG_FEED_STEP = 6
 
 
 # "Our Instagram": a snapshot from fetch_instagram.py when there is one
@@ -2166,20 +2218,67 @@ def instagram_feed():
         note = review_note("<p>The current site fills this section with the 12 latest Instagram posts. It does that from the browser using an access token written into the page, which anyone can copy, so the prototype does not reproduce it. In the WordPress build the posts are fetched on the server, with the token kept private; the tiles below only hold their place. To see real posts here, run <code>fetch_instagram.py</code> with a token (instructions at the top of that file).</p>")
         return note, f'    <div class="ig-grid">\n{tiles}\n    </div>'
     tiles = []
+    # Client (call with CJ, 2026-11-24): the square tiles felt small and
+    # compact, so each post is a card like Instagram's own: name and date on
+    # top, a taller 4:5 image (Instagram's portrait size), the caption under it.
     for p in posts:
-        caption = html.escape(" ".join(p["caption"].split())[:110] + ("…" if len(p["caption"]) > 110 else ""))
-        badge = '<span class="ig-badge">▶ Video</span>' if p["media_type"] == "VIDEO" else ""
-        tiles.append(f"""      <a class="ig-post" href="{html.escape(p['permalink'])}" target="_blank" rel="noopener" data-ig="{p['kind']}/{p['shortcode']}">
-        {embed_loader("Loading…")}
-        <img src="{p['image']}" alt="Instagram post: {caption}" loading="lazy" decoding="async">
-        {badge}
-        <span class="ig-caption">{caption}</span>
+        text = " ".join(p["caption"].split())
+        caption = html.escape(text[:110] + ("…" if len(text) > 110 else ""))
+        long_caption = html.escape(text[:240] + ("…" if len(text) > 240 else ""))
+        when = datetime.date.fromisoformat(p["timestamp"][:10])
+        is_video = p["media_type"] == "VIDEO"
+        badge = '<span class="ig-badge">▶ Video</span>' if is_video else ""
+        play = '<span class="ig-play" aria-hidden="true"></span>' if is_video else ""
+        more = " hidden data-ig-more" if len(tiles) >= IG_FEED_FIRST else ""
+        tiles.append(f"""      <a class="ig-post ig-card" href="{html.escape(p['permalink'])}" target="_blank" rel="noopener" data-ig="{p['kind']}/{p['shortcode']}"{more}>
+        <span class="ig-card-head">
+          <img class="ig-card-avatar" src="assets/img/ig-profile.jpg" alt="" width="36" height="36" loading="lazy">
+          <span class="ig-card-who"><strong>{C.INSTAGRAM_HANDLE}</strong><small>{when.strftime("%B")} {when.day}, {when.year}</small></span>
+          <span class="ig-card-logo" aria-hidden="true">{INSTAGRAM_ICON}</span>
+        </span>
+        <span class="ig-card-media">
+          {embed_loader("Loading…")}
+          <img src="{p['image']}" alt="Instagram post: {caption}" loading="lazy" decoding="async">
+          {badge}{play}
+        </span>
+        <span class="ig-card-caption">{long_caption}</span>
+        <span class="ig-card-cta">{"Watch" if is_video else "View"} on Instagram <span aria-hidden="true">→</span></span>
       </a>""")
-    note = review_note("<p>A snapshot of the latest posts, taken with <code>fetch_instagram.py</code>, which does what the WordPress site will do on its server. Click a post to play it here.</p>")
-    return note, '    <div class="ig-grid ig-grid-posts">\n' + "\n".join(tiles) + "\n    </div>"
+    # The snapshot note was removed after the client went through it (call 5).
+    grid = '    <div class="ig-grid ig-grid-posts ig-grid-cards" data-ig-grid>\n' + "\n".join(tiles) + "\n    </div>"
+    if len(tiles) > IG_FEED_FIRST:
+        # nav.js shows IG_FEED_STEP more per press; when none are left the
+        # button gives way to "See more on Instagram".
+        grid += f"""
+    <div class="ig-more" data-ig-more-wrap data-step="{IG_FEED_STEP}">
+      <button type="button" class="btn btn-secondary btn-lg ig-more-btn" data-ig-more-btn>Load more posts <span aria-hidden="true">↓</span></button>
+      <span class="ig-more-end" hidden>{instagram_button("See more on Instagram")}</span>
+      <p class="ig-more-count" aria-live="polite" data-ig-more-count></p>
+    </div>"""
+    return "", grid
 
 
 IG_FEED_NOTE, IG_FEED_GRID = instagram_feed()
+
+# The "And more" section, left out when every item in it is hidden.
+_MORE_WALL = more_wall()
+MORE_SECTION = "" if 'class="more-item' not in _MORE_WALL else f"""
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">And more</p>
+        <h2>Photos and videos</h2>
+      </div>
+    </div>
+    {review_note("<p>The current page shows these photos and videos with no titles or captions; a short caption for each would help visitors and search engines.</p>")}
+{_MORE_WALL}
+    <div class="text-center" style="margin-top:var(--space-7)">
+      {instagram_button("See more on Instagram")}
+    </div>
+  </div>
+</section>
+"""
 
 VIDEOS_BODY = page_hero(
     "Videos and More",
@@ -2217,22 +2316,7 @@ VIDEOS_BODY = page_hero(
   </div>
 </section>
 
-<section class="section">
-  <div class="container">
-    <div class="section-head">
-      <div>
-        <p class="eyebrow">And more</p>
-        <h2>Photos and videos</h2>
-      </div>
-    </div>
-    {review_note("<p>The current page shows these photos and videos with no titles or captions; a short caption for each would help visitors and search engines.</p>")}
-{more_wall()}
-    <div class="text-center" style="margin-top:var(--space-7)">
-      {instagram_button("See more on Instagram")}
-    </div>
-  </div>
-</section>
-"""
+{MORE_SECTION}"""
 
 # --- ANIMAL INFO: PET TIPS --------------------------------------------------
 # Pet Tips: the full article, laid out as sections (photo intro, three ways,
@@ -2442,7 +2526,6 @@ CATS_DOGS_BODY = page_hero(
         <h2>{len(C.CATS_DOGS_ARTICLES)} articles to read</h2>
       </div>
     </div>
-    {review_note("<p>On the current site, four of these titles open pop-ups of <strong>scanned article pages</strong> rather than real text, and the scans credit other websites as their source (e.g. vetdepot.com). They are carried over the same way here. As images they can't be searched, resized or read by screen readers, so for the WordPress site we'd suggest re-typing them as real articles, and confirming NHS has permission to republish them.</p>")}
     <div class="doc-grid">
 {article_cards()}
     </div>
@@ -2617,7 +2700,6 @@ HURRICANE_BODY = page_hero(
 ) + f"""
 <section class="section">
   <div class="container">
-    {review_note("<p>This guidance was written for Louisiana — it names the LA/SPCA, the Louisiana Department of Agriculture &amp; Forestry and a free-tag offer “for a limited time”. Carried over unchanged; worth generalizing for a national audience.</p><p>The Major Dos also send readers to <strong>www.petsallowed-hotels.com</strong>, which no longer exists (checked October 2026). It needs replacing or removing.</p>")}
     <div class="tips-intro hu-intro">
       <div>
         <p class="eyebrow">Before the storm</p>
@@ -2724,15 +2806,22 @@ DE_FACT_CARDS = "\n".join(
     for title, icon, text in C.DELAWARE_FACTS)
 
 
-def de_partner(name, colour, site):
+def de_partner(name, colour, site, phone=None, note=None):
     """Horizontal partner card: a paw badge in the card's colour stands in for
-    a logo; the website (if any) is a small reference-style link."""
-    link = "\n          " + site_link(*site) if site else ""
+    a logo; the website and phone (if any) are small reference-style links."""
+    links = []
+    if site:
+        links.append(site_link(*site))
+    if phone:
+        links.append(f'<a class="site-link de-partner-phone" href="tel:+1{phone.replace("-", "")}">'
+                     f'<span class="site-link-globe" aria-hidden="true">{PHONE_ICON}</span>{phone}</a>')
+    link = (f'\n          <div class="de-partner-links">{"".join(links)}</div>') if links else ""
+    note_html = f'\n          <p class="de-partner-note">{note}</p>' if note else ""
     return f"""      <article class="de-partner is-{colour}">
         <span class="de-partner-mark" aria-hidden="true">{PAW_ICON}</span>
         <div class="de-partner-body">
           <p class="de-partner-label">Supported by NHS</p>
-          <h3>{name}</h3>{link}
+          <h3>{name}</h3>{note_html}{link}
         </div>
         <span class="de-partner-watermark" aria-hidden="true">{PAW_ICON}</span>
       </article>"""
@@ -2765,7 +2854,6 @@ DELAWARE_BODY = page_hero(
       <p class="lead" style="margin:0 auto">{C.DELAWARE_PARTNERS_LINE}</p>
     </div>
     <div class="de-partners-wrap">
-      {review_note("<p>The page says NHS has given to <strong>“Delaware Humane Society”</strong>. The Wilmington shelter of that kind was the Delaware Humane Association, which merged with the Delaware SPCA in 2022 to become Humane Animal Partners (humaneanimalpartners.org). Please confirm the name to show, and whether to link their website.</p>")}
       <div class="de-partners">
 {DE_PARTNER_CARDS}
       </div>
@@ -2941,7 +3029,6 @@ PROGRAMS_BODY = page_hero(
       </div>
     </div>
 
-    {review_note("<p>We checked every link in this directory (October 2026). Several no longer work:</p><ul><li><strong>Redirect to a different site:</strong> PAWS San Diego (pawssdc.org now goes to an unrelated pet-gear site, pawgearlab.com); Max Fund (maxfund.org now goes to truecompanions.org; it may have rebranded).</li><li><strong>Website no longer exists:</strong> Voice for the Animals Foundation (vftafoundation.org); Manchester Area Network on AIDS AID-A-PET (mana-ct.net).</li><li><strong>Not responding:</strong> Canine Cancer Awareness, PAWS San Francisco, RIVMA Companion Animal Foundation.</li><li><strong>Page not found:</strong> Phinney&#8217;s Friends (MSPCA) and SPCA of Texas. Their home pages still work.</li></ul><p>Suggest NHS reviews the directory before launch: confirm, update or remove these entries.</p>")}
     <div class="dir-groups">
 {PROG_GROUPS}
     </div>
@@ -3035,7 +3122,6 @@ WILLS_BODY = page_hero(
 ) + f"""
 <section class="section">
   <div class="container">
-    {review_note("<p>Carried over from the current page with three small clean-ups: the sample bequest language has labelled blanks where the address and amounts go (and a Copy button that copies it with underscores); a paragraph about spaying that had been pasted into the Life Insurance section is left out; and the second of two identical “Charitable gifts by assigning a beneficiary” headings is retitled.</p>")}
     <div class="tips-intro wills-intro">
       <div>
         <p class="eyebrow">Planned giving</p>
@@ -3220,7 +3306,6 @@ CONTACT_BODY = page_hero(
     <div class="contact-form-card">
       <p class="eyebrow">Write to us</p>
       <h2>Send a message</h2>
-      {review_note("<p>The current contact page lists phone, email and mailing address only. This form is a proposed addition; the topic list would let staff route messages.</p>")}
       <form class="form-grid form-wide" onsubmit="event.preventDefault(); alert('Preview only — contact form');">
         <div class="contact-form-pair">
           <div class="form-row"><label for="cf-name">Full name</label><input id="cf-name" type="text" autocomplete="name" required></div>

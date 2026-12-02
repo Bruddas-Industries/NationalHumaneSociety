@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Gayathri:wght@400;700&family=Paytone+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Gayathri:wght@400;700&family=Paytone+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body class="is-interior popular-sunny ends-on-colour">
@@ -280,7 +280,7 @@
       <p class="eyebrow">Raffle Plus Secure Form</p>
       <h2>Enter Raffle Plus.</h2>
     </div>
-    <form class="entry-form is-split" data-entry onsubmit="event.preventDefault(); alert('Preview only — entries are not submitted.');">
+    <form class="entry-form is-split" data-entry data-pay="entry" onsubmit="event.preventDefault();">
       <div class="entry-steps">
         <fieldset class="entry-step">
           <legend><span class="step-num">1</span> Select number of tickets</legend>
@@ -426,9 +426,10 @@
         </fieldset>
         <fieldset class="entry-step">
           <legend><span class="step-num">4</span> Your payment information</legend>
-        <div class="payment-placeholder">
+        <div class="payment-placeholder payment-lightbox">
           <strong>Secure card payment</strong>
-          <p>Preview only. In production the card number, expiry and security code are typed into a field hosted by the payment processor, so card details never pass through or get stored on this website.</p>
+          <p>When you continue, a secure payment window from our card processor, Elavon, opens on this page. Your card details go straight to Elavon and are never stored on our website.</p>
+          <ul class="card-brands" aria-label="Cards accepted"><li class="card-brand card-visa">VISA</li><li class="card-brand card-mc">Mastercard</li><li class="card-brand card-amex">AMEX</li><li class="card-brand card-disc">DISCOVER</li></ul>
         </div>
           <label class="auto-enter">
             <input type="checkbox" name="auto_enter">
