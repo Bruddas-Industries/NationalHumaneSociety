@@ -716,11 +716,14 @@ DELAWARE_FACTS = [
 # Was "In the past NHS has given to Delaware Humane Society and Faithful
 # Friends."; reworded (CJ, 2026-10-22) since the cards below name them.
 DELAWARE_PARTNERS_LINE = "Over the years, NHS has proudly given to these Delaware animal shelters."
-# (name, cover colour, website or None). "Delaware Humane Society" has no link
-# until NHS confirms the name (see the client note on the page).
+# (name, cover colour, website or None, phone or None, note or None).
+# Client (call with CJ, 2026-12-01): "Delaware Humane Association", linked to
+# Humane Animal Partners, which it merged into in 2022, with their phone.
 DELAWARE_PARTNERS = [
-    ("Delaware Humane Society", "teal", None),
-    ("Faithful Friends", "orange", ("https://faithfulfriends.us/", "Visit Faithful Friends")),
+    ("Delaware Humane Association", "teal",
+     ("https://humaneanimalpartners.org/", "Visit Humane Animal Partners"), "302-571-0111",
+     "Now part of Humane Animal Partners"),
+    ("Faithful Friends", "orange", ("https://faithfulfriends.us/", "Visit Faithful Friends"), None, None),
 ]
 
 # Wills & Estates: wording as on the current page (with the clean-ups noted

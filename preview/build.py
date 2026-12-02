@@ -367,6 +367,22 @@ def ticket_tiers(kind):
     return '    <div class="tier-grid">\n' + "\n".join(cards) + "\n    </div>"
 
 
+# How It Works closing card: how "No purchase is necessary" is shown. The
+# client doesn't want it to read as a heading (call with CJ, 2026-12-01).
+#   "lead"    - bold first words of the paragraph (default)
+#   "chip"    - a small badge with a check mark above the paragraph
+#   "heading" - the earlier small heading
+HIW_NO_PURCHASE_STYLE = "lead"
+_HIW_MAIL_IN = f'To enter without buying a ticket, send a self-addressed stamped envelope to NHS, {", ".join(C.ADDRESS_LINES[1:])}.'
+if HIW_NO_PURCHASE_STYLE == "chip":
+    HIW_NO_PURCHASE = f"""      <p class="hiw-npn-chip"><span aria-hidden="true">✓</span> No purchase necessary</p>
+      <p class="tips-closing-text">{_HIW_MAIL_IN}</p>"""
+elif HIW_NO_PURCHASE_STYLE == "heading":
+    HIW_NO_PURCHASE = f"""      <h2 class="hiw-light-title">No purchase is necessary</h2>
+      <p class="tips-closing-text">{_HIW_MAIL_IN}</p>"""
+else:
+    HIW_NO_PURCHASE = f"""      <p class="tips-closing-text hiw-npn-lead"><strong>No purchase is necessary.</strong> {_HIW_MAIL_IN}</p>"""
+
 # Payment (client, call with CJ, 2026-11-24): show what paying will look
 # like. In production NHS's Elavon Converge account opens its Lightbox, a
 # secure payment window over the page, when the form is submitted (SAQ A: the
@@ -1801,8 +1817,7 @@ HOW_IT_WORKS_BODY = page_hero(
   <div class="container">
     <div class="tips-closing-card">
       <p class="eyebrow">Good to know</p>
-      <h2 class="hiw-light-title">No purchase is necessary</h2>
-      <p class="tips-closing-text">To enter without buying a ticket, send a self-addressed stamped envelope to NHS, {", ".join(C.ADDRESS_LINES[1:])}.</p>
+{HIW_NO_PURCHASE}
       <div class="hiw-actions">
         <a class="btn btn-primary" href="sweepstakes-rules.html">Read the full rules</a>
         <a class="btn btn-secondary" href="faq.html">Read the FAQ</a>
@@ -2768,15 +2783,22 @@ DE_FACT_CARDS = "\n".join(
     for title, icon, text in C.DELAWARE_FACTS)
 
 
-def de_partner(name, colour, site):
+def de_partner(name, colour, site, phone=None, note=None):
     """Horizontal partner card: a paw badge in the card's colour stands in for
-    a logo; the website (if any) is a small reference-style link."""
-    link = "\n          " + site_link(*site) if site else ""
+    a logo; the website and phone (if any) are small reference-style links."""
+    links = []
+    if site:
+        links.append(site_link(*site))
+    if phone:
+        links.append(f'<a class="site-link de-partner-phone" href="tel:+1{phone.replace("-", "")}">'
+                     f'<span class="site-link-globe" aria-hidden="true">{PHONE_ICON}</span>{phone}</a>')
+    link = (f'\n          <div class="de-partner-links">{"".join(links)}</div>') if links else ""
+    note_html = f'\n          <p class="de-partner-note">{note}</p>' if note else ""
     return f"""      <article class="de-partner is-{colour}">
         <span class="de-partner-mark" aria-hidden="true">{PAW_ICON}</span>
         <div class="de-partner-body">
           <p class="de-partner-label">Supported by NHS</p>
-          <h3>{name}</h3>{link}
+          <h3>{name}</h3>{note_html}{link}
         </div>
         <span class="de-partner-watermark" aria-hidden="true">{PAW_ICON}</span>
       </article>"""

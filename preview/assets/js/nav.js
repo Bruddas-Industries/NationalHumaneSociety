@@ -912,10 +912,13 @@
     errEl.textContent = '';
     fields.hidden = true;
     done.hidden = false;
-    $('[data-pay-done-title]').textContent = kind === 'donate' ? 'Thank you for your gift!' : "Thank you, you're entered!";
+    // SOW 12-01-26: staff review each payment before it is charged, so the
+    // supporter gets an acknowledgment now and the receipt / ticket numbers
+    // by email once the payment is charged.
+    $('[data-pay-done-title]').textContent = kind === 'donate' ? 'Thank you for your gift!' : 'Thank you for your entry!';
     $('[data-pay-done-text]').textContent = kind === 'donate'
-      ? 'A receipt for your tax-deductible donation is on its way to your email.'
-      : "We'll email your confirmation and ticket numbers within 48 hours.";
+      ? "We've received your donation. Your tax-deductible receipt will be emailed to you once it's processed."
+      : "We've received your entry. Your confirmation and ticket numbers will be emailed to you once your payment is processed.";
     $('.pay-close-btn').focus();
   });
   modal.addEventListener('click', (e) => {
@@ -941,7 +944,7 @@
     } else {
       const total = form.querySelector('[data-sum="total"]');
       amount = total && /\$/.test(total.textContent) ? total.textContent.trim() : '';
-      label = amount ? `Pay ${amount}` : 'Pay now';
+      label = amount ? `Submit payment of ${amount}` : 'Submit payment';
     }
     $('[data-pay-amount]').textContent = amount;
     $('[data-pay-submit]').textContent = label;
