@@ -2178,9 +2178,10 @@ def instagram_button(label=None, cls=""):
             f'{INSTAGRAM_ICON}<span>{label}</span></a>')
 
 
-# Client (call with CJ, 2026-11-24): hide "And more" photos and videos that
-# are the same as a post in the Instagram feed above (C.MORE_IN_IG_FEED).
-# False shows them all again.
+# Client (call with CJ, 2026-11-24 / 12-01): hide "And more" photos and
+# videos that are also posts on NHS's Instagram (C.MORE_IN_IG_FEED). All 18
+# turned out to be, so the whole "And more" section is dropped. False shows
+# them all again.
 HIDE_MORE_IG_DUPLICATES = True
 
 
@@ -2242,6 +2243,26 @@ def instagram_feed():
 
 IG_FEED_NOTE, IG_FEED_GRID = instagram_feed()
 
+# The "And more" section, left out when every item in it is hidden.
+_MORE_WALL = more_wall()
+MORE_SECTION = "" if 'class="more-item' not in _MORE_WALL else f"""
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">And more</p>
+        <h2>Photos and videos</h2>
+      </div>
+    </div>
+    {review_note("<p>The current page shows these photos and videos with no titles or captions; a short caption for each would help visitors and search engines.</p>")}
+{_MORE_WALL}
+    <div class="text-center" style="margin-top:var(--space-7)">
+      {instagram_button("See more on Instagram")}
+    </div>
+  </div>
+</section>
+"""
+
 VIDEOS_BODY = page_hero(
     "Videos and More",
     "Videos, photos and stories from our work, our shelter partners and our Instagram.",
@@ -2278,22 +2299,7 @@ VIDEOS_BODY = page_hero(
   </div>
 </section>
 
-<section class="section">
-  <div class="container">
-    <div class="section-head">
-      <div>
-        <p class="eyebrow">And more</p>
-        <h2>Photos and videos</h2>
-      </div>
-    </div>
-    {review_note("<p>The current page shows these photos and videos with no titles or captions; a short caption for each would help visitors and search engines.</p>")}
-{more_wall()}
-    <div class="text-center" style="margin-top:var(--space-7)">
-      {instagram_button("See more on Instagram")}
-    </div>
-  </div>
-</section>
-"""
+{MORE_SECTION}"""
 
 # --- ANIMAL INFO: PET TIPS --------------------------------------------------
 # Pet Tips: the full article, laid out as sections (photo intro, three ways,

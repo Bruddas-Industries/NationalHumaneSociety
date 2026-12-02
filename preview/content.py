@@ -900,10 +900,31 @@ BLOG_SAMPLE_SLUG = "how-your-10-monthly-donation-really-helps-shelter-animals"
 INSTAGRAM_HANDLE = "nationalhumane"
 INSTAGRAM_FEATURED = "https://www.instagram.com/p/DX8EX5HvPh_/"
 # ("photo", image file) or ("vimeo", video id)
-# "And more" items that are the same as a post in the Instagram snapshot
-# (instagram_feed.json, compared 2026-11-25): videos-more-03.jpg is post
-# DdXve8NxVt7. build.py hides these (HIDE_MORE_IG_DUPLICATES).
-MORE_IN_IG_FEED = {"videos-more-03.jpg"}
+# "And more" items that are also posts on @nationalhumane's Instagram, with
+# the post's shortcode. Compared against ALL 1,006 posts (pulled through the
+# Graph API on 2026-12-01; perceptual-hash ranking, then checked by eye):
+# every one of the 18 items is an Instagram post. build.py hides these
+# (HIDE_MORE_IG_DUPLICATES); with all of them hidden the section is dropped.
+MORE_IN_IG_FEED = {
+    "videos-more-01.jpg": "DLDnaHAp-mK",
+    "1121408430": "DGo1pq8pgNO",      # "Every moment outside the cage"
+    "videos-more-02.jpg": "DIM6R96pEun",
+    "1121408406": "DDQhvRNpR9W",      # "Just need the time to adjust"
+    "1121408389": "C18gvugtBnk",      # also posted again as DCaAI45yK1Z
+    "1121408461": "DJxOyrdp6tw",      # "A little treat"
+    "1121408444": "DIFFyGdpUJ3",      # "Showing love to the shelter's gentle giant"
+    "videos-more-03.jpg": "DdXve8NxVt7",  # also DLoIj0opsR1
+    "videos-more-04.jpg": "DKAXgTMJS7y",
+    "1121408417": "DFT8rx4JN-v",      # "This is your sign to visit your local shelter"
+    "videos-more-05.jpg": "DJDWX06pSSB",
+    "videos-more-06.jpg": "DH4d3xkpef0",
+    "1121408484": "DKYRXzGJTv5",      # "If you're looking for a sign to adopt"
+    "videos-more-07.jpg": "DKQSL8KBGzm",
+    "videos-more-08.jpg": "DFbesEHJ5De",
+    "1121408501": "DLOYOtkphWf",      # "Not broken"
+    "videos-more-09.jpg": "DHbazubpBNF",
+    "videos-more-10.jpg": "DCPYoFNpx9G",
+}
 
 VIDEOS_AND_MORE = [
     ("photo", "videos-more-01.jpg"),
