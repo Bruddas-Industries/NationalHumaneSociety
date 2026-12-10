@@ -226,7 +226,7 @@ PAGE_SCRIPTS = {
 }
 
 # Section backgrounds that are not white (see styles.css)
-COLOURED_SECTIONS = {"section-soft", "section-cream", "section-navy"}
+COLOURED_SECTIONS = {"section-soft", "section-cream", "section-navy", "nf-hero"}
 
 
 # Pages whose header sits transparent over a full-width video until the page
@@ -254,7 +254,7 @@ def page(title, slug, body, status="live", description=None):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title} — National Humane Society</title>
+{NOT_FOUND_HEAD if slug == "404.html" else ""}<title>{title} — National Humane Society</title>
 <meta name="description" content="{desc}">
 <meta property="og:title" content="{title} — National Humane Society">
 <meta property="og:description" content="{desc}">
@@ -3584,6 +3584,39 @@ VOLUNTEER_BODY = page_hero(
 # ---------------------------------------------------------------------------
 # Page registry: (title, slug, body, status)
 # ---------------------------------------------------------------------------
+# --- 404 / NOT FOUND --------------------------------------------------------
+# The current site's 404 page uses this photo (a dog in a blue shirt looking
+# up, on red); CJ asked to reuse it (2026-12-10). Vercel serves 404.html for
+# any missing address, including nested ones like old Webflow /post/... links,
+# so <base href="/"> makes the page's relative links and assets resolve from
+# the site root, and noindex keeps it out of search results. WordPress has its
+# own 404 template; this page is its design.
+NOT_FOUND_HEAD = '<base href="/">\n<meta name="robots" content="noindex">\n'
+NOT_FOUND_LINKS = [
+    ("Sweepstakes", "sweepstakes.html"), ("Raffle Plus", "raffle-plus.html"),
+    ("Donate", "donate.html"), ("FAQ", "faq.html"), ("Contact", "contact.html"),
+]
+NOT_FOUND_BODY = f"""
+<section class="nf-hero" aria-labelledby="nf-title">
+  <div class="container nf-inner">
+    <div class="nf-card">
+      <p class="nf-code">Error 404</p>
+      <h1 id="nf-title">Page not found</h1>
+      <p class="nf-lead">This page may have moved, or the link may be out of date. Let's get you back on track.</p>
+      <div class="nf-actions">
+        <a class="btn btn-lg nf-home" href="index.html">Back to home <span aria-hidden="true">→</span></a>
+        <a class="btn btn-lg nf-enter" href="sweepstakes.html">Enter the Sweepstakes</a>
+      </div>
+      <p class="nf-popular-label">Popular pages</p>
+      <ul class="nf-popular">
+{chr(10).join(f'        <li><a href="{href}">{label}</a></li>' for label, href in NOT_FOUND_LINKS)}
+      </ul>
+    </div>
+  </div>
+</section>
+"""
+
+
 PAGES = [
     ("Home", "index.html", HOME_BODY, "live"),
     ("About", "about.html", ABOUT_BODY, "live"),
@@ -3614,6 +3647,7 @@ PAGES = [
     ("Hurricanes & Your Pets", "hurricanes-and-your-pets.html", HURRICANE_BODY, "live"),
     ("Delaware Residents", "delaware-residents.html", DELAWARE_BODY, "live"),
     ("Contact", "contact.html", CONTACT_BODY, "live"),
+    ("Page Not Found", "404.html", NOT_FOUND_BODY, "live"),
 ]
 
 
