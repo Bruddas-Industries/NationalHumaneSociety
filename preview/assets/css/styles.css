@@ -5294,3 +5294,43 @@ body.popular-sunny .ticket-choice.is-popular:hover {
 @keyframes igIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .ig-card.is-new { animation: none; } }
 @media (max-width: 600px) { .ig-more { margin-top: var(--space-4); } }
+
+/* 404 / Page not found: the current site's red photo of a dog looking up,
+   with the text in the open space on the right (CJ, 2026-12-10) */
+.nf-hero {
+  position: relative;
+  display: flex; align-items: center;
+  min-height: calc(100vh - 82px); min-height: calc(100svh - 82px);
+  padding: var(--space-8) 0;
+  background: #ff473d url("../img/404-dog.jpg") 0% 100% / cover no-repeat;
+  color: #fff;
+}
+.nf-inner { display: flex; justify-content: flex-end; width: 100%; }
+.nf-card { max-width: 540px; margin-right: 3vw; }
+.nf-code {
+  display: inline-block; margin: 0 0 var(--space-3); padding: 6px 14px;
+  border-radius: var(--radius-pill); background: var(--color-navy); color: var(--color-yellow);
+  font-family: var(--font-eyebrow); font-size: .8rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+}
+.nf-card h1 { margin: 0 0 var(--space-3); color: #fff; font-size: clamp(2.6rem, 6vw, 4.5rem); line-height: 1.02; text-shadow: 0 3px 18px rgba(120,10,0,.25); }
+.nf-lead { margin: 0 0 var(--space-6); font-size: 1.2rem; font-weight: 500; line-height: 1.55; color: #fff; }
+.nf-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-6); }
+.nf-home { background: var(--color-navy); color: #fff; border: 2px solid var(--color-navy); }
+.nf-home:hover { background: #fff; color: var(--color-navy); border-color: #fff; text-decoration: none; }
+.nf-enter { background: transparent; color: #fff; border: 2px solid #fff; }
+.nf-enter:hover { background: #fff; color: var(--color-coral-dark); text-decoration: none; }
+.nf-popular-label { margin: 0 0 var(--space-2); font-family: var(--font-eyebrow); font-size: .78rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--color-navy); }
+.nf-popular { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.nf-popular a {
+  display: inline-block; padding: 7px 14px; border-radius: var(--radius-pill);
+  background: rgba(255,255,255,.18); color: #fff; font-weight: 600; font-size: .95rem;
+  border: 1px solid rgba(255,255,255,.45);
+}
+.nf-popular a:hover { background: #fff; color: var(--color-coral-dark); text-decoration: none; }
+/* Narrow screens: the photo sits at the bottom (its top is plain red, so the
+   fill above matches) and the text goes above the dog */
+@media (max-width: 900px) {
+  .nf-hero { align-items: flex-start; padding: var(--space-7) 0 0; background-size: 170% auto; background-position: 0% 100%; }
+  .nf-inner { justify-content: flex-start; }
+  .nf-card { margin: 0; padding-bottom: 62vw; }
+}
