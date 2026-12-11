@@ -3596,18 +3596,22 @@ NOT_FOUND_LINKS = [
     ("Sweepstakes", "sweepstakes.html"), ("Raffle Plus", "raffle-plus.html"),
     ("Donate", "donate.html"), ("FAQ", "faq.html"), ("Contact", "contact.html"),
 ]
+# Restyled (CJ, 2026-12-11): no "Error 404" pill; one button, Back to home,
+# in the site's button style (navy on the red photo, lifting on hover rather
+# than turning white); the Enter the Sweepstakes button is dropped since the
+# popular pages below already list Sweepstakes and Raffle Plus; "Popular
+# pages" becomes a real heading, larger and in yellow; the page links use the
+# secondary button style (navy outline, navy fill on hover).
 NOT_FOUND_BODY = f"""
 <section class="nf-hero" aria-labelledby="nf-title">
   <div class="container nf-inner">
     <div class="nf-card">
-      <p class="nf-code">Error 404</p>
       <h1 id="nf-title">Page not found</h1>
       <p class="nf-lead">This page may have moved, or the link may be out of date. Let's get you back on track.</p>
       <div class="nf-actions">
         <a class="btn btn-lg nf-home" href="index.html">Back to home <span aria-hidden="true">→</span></a>
-        <a class="btn btn-lg nf-enter" href="sweepstakes.html">Enter the Sweepstakes</a>
       </div>
-      <p class="nf-popular-label">Popular pages</p>
+      <h2 class="nf-popular-title">Popular pages</h2>
       <ul class="nf-popular">
 {chr(10).join(f'        <li><a href="{href}">{label}</a></li>' for label, href in NOT_FOUND_LINKS)}
       </ul>
